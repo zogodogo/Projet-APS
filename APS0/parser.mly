@@ -37,31 +37,37 @@ open Ast
 %start prog
 
 %%
-prog: LBRA cmds RBRA    { $2 }
+prog: LBRA cmds RBRA    { [$2] }
 ;
 
 cmds:
-  stat                  { [ASTStat $1] }
-  |def PV cmds          {  [ASTdef $1 $3]   }
+  stat                  { ASTStat($1) }
+  |def PV cmds          {  ASTdef($1,$3)} 
 ;
 
 def:
   CONST IDENT t expr {ASTConst ($2,$3,$4)}
   |FUN IDENT t arg expr {ASTFun($2,$3,$4,$5)}
-  |FUN REC IDENT t arg expr {ASTFun($3,$4,$5,$6)}
+  |FUN REC IDENT t arg expr {ASTFun($3,$4,$5,$6)} //Problème ?
+;
 
 t:
   BOOL {ASTBool}
   |INT {ASTInt}
-  | ts FLEC t {ASTTypes($1,$3)}
+  | ts FLEC t {ASTTypes($1,$3)} // t1*t2->t3
+;
 
 ts:
-   t ETOI t {ASTTypes($1,$3)}
-
+   t ETOI t {ASTTypes($1,$3)} // Problème ?
+;
 
 arg:
   IDENT DP t {ASTArg($1,$3)}
+;
+
+args:
   |arg VIR args {ASTArgs($1,$3)}
+;
 
 stat:
   ECHO expr             { ASTEcho($2) }
@@ -82,3 +88,20 @@ exprs :
 | expr exprs { $1::$2 }
 ;
 
+
+
+
+
+(*14.5 + ANGLAIS ~ 13   -> 13.75
+5.2 + PROJET ~ 10 -> 7.2
+10.25 -> 10.25
+12.88 -> 12.88
+2.02 + ER2~7 + Projet~12 ->7.92 
+
+
+
+14.5 + ANGLAIS ~ 8 -> 11.25
+7.7 + PROJET ~ 8 -> 9.3
+7->7
+5.98 ->5.98
+3.15 + ER2~8+Projet~10-> 9.15*) 
