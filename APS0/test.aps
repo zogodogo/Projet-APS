@@ -1,0 +1,1 @@
+[CONST a (Bool * Int * Int -> Bool) True]

@@ -9,7 +9,6 @@ rule token = parse
   | ']'              { RBRA }
   | '('              { LPAR }
   | ')'              { RPAR }
-
   | ';'              { PV }
   | ':'              { DP }
   | ','              { VIR }
