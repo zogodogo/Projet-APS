@@ -1,27 +1,32 @@
 open Ast
 
-let print_prog p =
-  Printf.printf("[");
-  print_cmds p;
-  Printf.printf("]")
+let print_stat s =
+  match s with
+      ASTEcho e -> (
+	Printf.printf("ECHO");
+	(*print_expr(e);*)
+  )
 ;;
+
+let print_cmd c = match c with
+  ASTStat s -> print_stat s
+  (*|ASTdef d commandes -> (print_def d ";";print_cmds commandes);;*)
+
 
 let rec print_cmds cs =
   match cs with
       c::[] -> print_cmd c
     | _ -> failwith "not yet implemented";;
 
-let print_cmd c =match c with
-  ASTStat s -> print_stat s
-  |ASTdef d commandes -> (print_def d ";";print_cmds commandes);;
 
-let print_stat s =
-  match s with
-      ASTEcho e -> (
-	Printf.printf("ECHO");
-	print_expr(e);
-  )
+let print_prog p =
+  Printf.printf("[");
+  print_cmds p;
+  Printf.printf("]")
 ;;
+
+
+
 
 let print_def d=match d with
   ASTConst(i,t,e) -> (Printf.printf("CONST ");print_ident i; 
