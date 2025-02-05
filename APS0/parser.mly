@@ -48,27 +48,28 @@ cmds:
 expr:
   NUM                   { ASTNum($1) }
 | IDENT                 { ASTId($1) }
-| IF expr expr expr     {ASTIf($2,$3,$4)}
-| AND expr expr         {ASTAnd($2,$3)}
-| OR expr expr          {ASTOr($2,$3)}
+| LPAR IF expr expr expr RPAR    {ASTIf($3,$4,$5)}
+| LPAR AND expr expr RPAR      {ASTAnd($3,$4)}
+| LPAR OR expr expr RPAR         {ASTOr($3,$4)}
 | LBRA arg RBRA expr   {ASTFerm($2,$4)}
 | LPAR expr exprs RPAR  { ASTApp($2, $3) }
 ;
 
 def:
   CONST IDENT t expr {ASTConst (ASTId($2), $3, $4)}
-  |FUN IDENT t arg expr {ASTFun(ASTId($2),$3,$4,$5)}
-  |FUN REC IDENT t arg expr {ASTFun(ASTId($3),$4,$5,$6)} //Problème ?
+  |FUN IDENT t LBRA args RBRA expr {ASTFun(ASTId($2),$3,$5,$7)}
+  |FUN REC IDENT t LBRA args RBRA expr {ASTFunRec(ASTId($3),$4,$6,$8)} //Problème ?
 ;
 
 t:
   BOOL {ASTBool}
   |INT {ASTInt}
-  | ts FLEC t {ASTtypesFleche($1,$3)} // t1*t2->t3
+  | LPAR ts FLEC t RPAR {ASTtypesFleche($2,$4)} // t1*t2->t3
 ;
 
 ts:
-   t ETOI ts {[ASTTypesEtoile($1,$3)]} // Problème ?
+   t          {[$1]}
+  | t ETOI ts {$1::$3} // Problème ?
 ;
 
 arg:
@@ -76,7 +77,8 @@ arg:
 ;
 
 args:
-  |arg VIR args {[ASTArgs($1,$3)]}
+  arg  {[$1]}
+  |arg VIR args {$1::$3}
 ;
 
 stat:
