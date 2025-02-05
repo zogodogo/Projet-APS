@@ -2,7 +2,6 @@ type t=
   ASTBool
   |ASTInt
   |ASTtypesFleche of t list * t 
-  |ASTTypesEtoile of t * t list 
 
 type expr =
   ASTNum of int
@@ -13,17 +12,15 @@ type expr =
 | ASTOr of expr * expr
 |ASTFerm of arg  * expr
 and arg=
-  ASTArg of expr * t 
-  | ASTArgs of arg * arg list       
-
- 
+  ASTArg of expr * t    
 
 type stat =
     ASTEcho of expr
 
-type def=
+type def= 
   ASTConst of expr * t * expr
-  |ASTFun of expr * t *arg *expr
+  |ASTFun of expr * t * arg list *expr
+  |ASTFunRec of expr * t *arg list *expr
 
 type cmd =
     ASTStat of stat
