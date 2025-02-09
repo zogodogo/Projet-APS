@@ -1,1 +1,1 @@
-[ ECHO (add 42 (add x 42)) ]
+[ FUN x  (int * bool -> int) [x : bool, y :int ] 10; ECHO x]

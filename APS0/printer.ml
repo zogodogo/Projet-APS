@@ -56,7 +56,13 @@ let print_def d = match d with
 let rec print_cmd c =
   match c with
       ASTStat s -> print_stat s
-    |  ASTdef (d, cmds) -> (print_def d; Printf.printf("; ") ; print_cmds cmds)
+    |  ASTdef (d, cmds) -> (
+      print_def d; 
+      Printf.printf(", ") ; 
+      Printf.printf("[");
+      print_cmds cmds;
+      Printf.printf("]");
+      )
   and print_cmds cs =
   match cs with
     c::[] -> print_cmd c

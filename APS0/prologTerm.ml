@@ -1,5 +1,25 @@
 open Ast
-  
+
+
+
+
+let rec print_type_list ts= match ts with
+  []->Printf.printf("")
+  |t::ts-> (print_type t; if(List.length(ts) != 0) then Printf.printf(", ");print_type_list ts) 
+  and print_type t = match t with 
+  ASTBool -> Printf.printf("type(bool)")
+  | ASTInt -> Printf.printf("type(int)")
+and print_types types = match types with
+  ASTtypesFleche (ts, t) -> (Printf.printf("typesfleches("); 
+    Printf.printf("["); 
+    print_type_list ts; 
+    Printf.printf("]"); 
+    Printf.printf(", "); 
+    print_type t;
+    Printf.printf(")"))
+
+
+
 let rec print_expr e =
   match e with
       ASTNum n -> Printf.printf"num(%d)" n
@@ -11,6 +31,10 @@ let rec print_expr e =
 	print_exprs es;
 	Printf.printf"])"
       )
+    | ASTIf (c, b, a) -> (Printf.printf("if( "); print_expr c; Printf.printf(", "); print_expr b; Printf.printf(", ");  print_expr a; Printf.printf(")") )
+    | ASTAnd (c, b) -> (Printf.printf("and("); print_expr c; Printf.printf(", "); print_expr b; Printf.printf(")") )
+    | ASTOr (c, b) -> (Printf.printf("or(");print_expr c; Printf.printf(", "); print_expr b; Printf.printf(")") )
+    | ASTFerm (a, e) -> (Printf.printf("ferm([ "); print_args a; Printf.printf("] "); Printf.printf(", "); print_expr e; Printf.printf(")"))
 and print_exprs es =
   match es with
       [] -> ()
@@ -20,6 +44,26 @@ and print_exprs es =
 	print_char ',';
 	print_exprs es
       )
+and print_arg arg = match arg with
+  ASTArg (e, t) -> (
+    Printf.printf("arg(");
+    print_expr e; 
+    Printf.printf(", ");
+    (match t with ASTBool-> print_type t|ASTInt->print_type t|l-> (
+    print_types l;
+    )); Printf.printf(")"))
+and print_args l = match l with
+  []-> Printf.printf("")
+  |l1::ls -> (
+   
+    print_arg l1;
+    if (List.length(ls) != 0) then Printf.printf(" , ");
+    print_args(ls)); 
+    ;;
+
+
+
+
 
 let print_stat s =
   match s with
@@ -29,11 +73,54 @@ let print_stat s =
 	Printf.printf(")")
       )
 
-let print_cmd c =
+
+
+let print_def d = match d with  
+      ASTConst (i, t, e) -> (
+    Printf.printf("const( "); 
+    print_expr i;
+    Printf.printf(", ");
+    (match t with ASTBool-> print_type t|ASTInt->print_type t|l-> (print_types l)); 
+    Printf.printf(", ");
+    print_expr e; 
+    Printf.printf(")")
+    )
+    | ASTFun (i, t, args, e) -> (
+    Printf.printf("fun( "); 
+    print_expr i;
+    Printf.printf(", ");
+    (match t with ASTBool-> print_type t|ASTInt->print_type t|l-> (print_types l));
+    Printf.printf(", ");
+    Printf.printf(" [ "); 
+    print_args args; 
+    Printf.printf(" ] "); 
+    Printf.printf(", ");
+    print_expr e;
+    Printf.printf(")")
+    )
+    | ASTFunRec (i, t, args, e) -> (
+    Printf.printf("funrec( "); 
+    print_expr i;
+    Printf.printf(", ");
+    (match t with ASTBool-> print_type t; |ASTInt->print_type t; |l-> (print_types l));
+    Printf.printf(", ");
+    Printf.printf(" [ "); 
+    print_args args; 
+    Printf.printf(" ] ");
+    Printf.printf(", ");
+    print_expr e;
+    Printf.printf(" )")
+    )
+
+
+
+
+let rec print_cmd c =
   match c with
       ASTStat s -> print_stat s
+      | ASTdef (d, cmds) -> (print_def d; Printf.printf(", ") ; print_cmds cmds)
 	
-let rec print_cmds cs =
+and  print_cmds cs =
   match cs with
       c::[] -> print_cmd c
     | _ -> failwith "not yet implemented"
