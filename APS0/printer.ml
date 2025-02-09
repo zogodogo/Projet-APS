@@ -13,12 +13,12 @@ and print_types types = match types with
 
 
 let rec print_expr e = match e with
-  ASTNum e -> print_int(e)
-  | ASTId e -> print_string(e) 
+  ASTNum e -> Printf.printf(" "); print_int(e); Printf.printf(" ")
+  | ASTId e -> Printf.printf(" "); print_string(e); Printf.printf(" ")
   | ASTIf (c, b, a) -> (Printf.printf("(");Printf.printf("if "); print_expr c; print_expr b; print_expr a; Printf.printf(")") )
   | ASTAnd (c, b) -> (Printf.printf("(");Printf.printf("and "); print_expr c; print_expr b; Printf.printf(")") )
   | ASTOr (c, b) -> (Printf.printf("(");Printf.printf("or "); print_expr c; print_expr b; Printf.printf(")") )
-  | ASTFerm (a, e) -> (Printf.printf("[ "); print_arg a; Printf.printf("] "); print_expr e;)
+  | ASTFerm (a, e) -> (Printf.printf("[ "); print_args a; Printf.printf("] "); print_expr e;)
   | ASTApp (c, l) -> (Printf.printf("("); print_expr c; Printf.printf(" "); print_exprs l; Printf.printf(")") )
  
 and print_exprs l = match l with
@@ -49,7 +49,7 @@ let print_stat s =
 
 
 let print_def d = match d with  
-  ASTConst (i, t, e) -> (Printf.printf("CONST "); print_expr i; print_type t; print_expr e;)
+  ASTConst (i, t, e) -> (Printf.printf("CONST "); print_expr i; (match t with ASTBool-> print_type t|ASTInt->print_type t|l-> (Printf.printf(" ( ");print_types l; Printf.printf(") "))); print_expr e;)
   |ASTFun (i, t, args, e) -> (Printf.printf("FUN "); print_expr i;(match t with ASTBool-> print_type t|ASTInt->print_type t|l-> (Printf.printf(" ( ");print_types l; Printf.printf(") ")));Printf.printf(" [ "); print_args args; Printf.printf(" ] "); print_expr e;)
   |ASTFunRec (i, t, args, e) -> (Printf.printf("FUN REC"); print_expr i;(match t with ASTBool-> print_type t|ASTInt->print_type t|l-> (Printf.printf(" ( ");print_types l; Printf.printf(") ")));Printf.printf(" [ "); print_args args; Printf.printf(" ] "); print_expr e;)
 
