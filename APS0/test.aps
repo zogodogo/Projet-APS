@@ -1,1 +1,1 @@
-[CONST a (Bool * Int * Int -> Bool) True]
+[CONST a (Bool * Int * Int -> Bool) True; ECHO x]
