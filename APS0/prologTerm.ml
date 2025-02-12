@@ -7,8 +7,8 @@ let rec print_type_list ts= match ts with
   []->Printf.printf("")
   |t::ts-> (print_type t; if(List.length(ts) != 0) then Printf.printf(", ");print_type_list ts) 
   and print_type t = match t with 
-  ASTBool -> Printf.printf("type(bool)")
-  | ASTInt -> Printf.printf("type(int)")
+  ASTBool -> Printf.printf("typebool")
+  | ASTInt -> Printf.printf("typeint")
 and print_types types = match types with
   ASTtypesFleche (ts, t) -> (Printf.printf("typesfleches("); 
     Printf.printf("["); 
@@ -23,7 +23,7 @@ and print_types types = match types with
 let rec print_expr e =
   match e with
       ASTNum n -> Printf.printf"num(%d)" n
-    | ASTId x -> Printf.printf"id(%s)" x
+    | ASTId x -> Printf.printf"id(\"%s\")" x
     | ASTApp(e, es) -> (
 	Printf.printf"app(";
 	print_expr e;
