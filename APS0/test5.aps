@@ -1,0 +1,1 @@
+[ CONST x bool (and true false) ; ECHO 42]
