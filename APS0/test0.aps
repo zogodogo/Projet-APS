@@ -1,1 +1,1 @@
-[ FUN x  (int * bool -> int) [x : bool, y :int ] 10; ECHO x]
+[CONST e (int * int -> int) [x : int, y :int ] (add x y); ECHO x]
