@@ -1,1 +1,1 @@
-[ CONST x int (add 44 (sub 42 52)) ; CONST x bool false; ECHO 42]
+[ CONST x (int * int -> int) [a : int, b : int ] (eq a b) ; CONST x bool false; ECHO 42]

@@ -1,1 +1,1 @@
-[ FUN REC function int [x :int,y:int] [ x : int, y : (int * bool -> bool)]  (and 4 5) ; ECHO 45 ]
+[ FUN REC function int [x :int,y:int] [ x : int, y :int]; ECHO 45 ]
