@@ -37,7 +37,21 @@ bt_def(G,const(id(X),T,E),G2):-
     G2=[(X,T)|G].
 
 bt_def(G,fun(id(X),T,Args,E),G2):-
-    bt_expr([G|Args],E,T).
+
+    extract_types(Args,Ts), 
+    G2=[(X,typesfleches(Ts,T))|G],
+    bt_arg(G, Args, G3),
+    bt_expr(G3,E,T).
+
+bt_def(G,funrec(id(X),T,Args,E),G2) :-
+    extract_types(Args,Ts), 
+    G2=[(X,typesfleches(Ts,T))|G],
+
+    bt_arg(G2, Args, G3),
+    bt_expr(G3,E,T).
+
+
+
 
 
 
@@ -70,9 +84,6 @@ bt_arg(G, [], G).
 bt_arg(G,[arg(id(X),T)|As], G2) :-
     G1=[(X,T)|G],
     bt_arg(G1, As, G2).
-
-
-
 
 
 :-
