@@ -1,1 +1,1 @@
-[ FUN REC si int [x :int] (if (eq x 0) 0 (si (sub x 1))); ECHO (si 3)]
+[ FUN REC si (int * int -> int) [x:int] [a:int, b:int] (add a b); ECHO ((si 3) 45 52)]
