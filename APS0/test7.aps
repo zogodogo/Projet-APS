@@ -1,0 +1,8 @@
+[
+    FUN REC f (int->int) [x:(int -> int), n:int]
+    (if (eq n 0)
+      [y : int] y
+      [y : int] y );
+    ECHO 3
+]
+
