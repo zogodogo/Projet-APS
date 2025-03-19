@@ -25,3 +25,6 @@ clean:
 	rm -f parser.mli
 	rm -f parser.ml
 	rm *~
+
+eval: parser eval.ml
+	$(OCAMLC) -o eval ast.cmo lexer.cmo parser.cmo eval.ml
