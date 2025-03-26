@@ -10,7 +10,7 @@ type expr =
 | ASTIf of expr * expr * expr
 | ASTAnd of expr * expr
 | ASTOr of expr * expr
-|ASTFerm of arg  * expr
+| ASTFerm of arg list * expr
 and arg=
   ASTArg of expr * t    
 
@@ -25,6 +25,4 @@ type def=
 type cmd =
     ASTStat of stat
   | ASTdef of def * cmd list
-
-
 

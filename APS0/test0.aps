@@ -1,1 +1,1 @@
-[ ECHO (add 42 (add x 42)) ]
+[CONST e (int * int -> int) [x : int, y :int ] (add x y);CONST x int 3; ECHO x]

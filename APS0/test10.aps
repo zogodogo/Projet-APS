@@ -1,1 +1,2 @@
+
 [CONST a int 75 ; FUN addition int [x:int, y:int] (add x y); CONST a int 85 ;  ECHO (addition a 5) ]
