@@ -12,6 +12,7 @@ type valeur =
   (*|InP of valeur list -> valeur*)
 
 
+
 let rec eval_expr expr env= match expr with
   | ASTNum(e) -> InZ(e)
   | ASTId(e)-> begin match e with
@@ -19,7 +20,7 @@ let rec eval_expr expr env= match expr with
     |"false" -> InZ(0)
     |id -> let rec match_environnement e= match e with 
       |[]->failwith "Environnement vide"
-      |(a1,a2)::es->if a1==id then a2 else match_environnement es in match_environnement env end
+      |(a1,a2)::es->if (String.equal a1 id) then a2 else match_environnement es in match_environnement env end
   |ASTAnd(e1,e2) -> begin match (eval_expr e1 env) with
     |InZ(1)-> eval_expr e2 env
     |InZ(0)-> InZ(0) end
@@ -43,7 +44,16 @@ let rec eval_expr expr env= match expr with
                       |ASTId("mul")->begin match (eval_expr (List.hd list) env,eval_expr (List.hd (List.tl list)) env) with
                                     |(InZ(a),InZ(b))->InZ(a*b) end
                       |ASTId("div")->begin match (eval_expr (List.hd list) env,eval_expr (List.hd (List.tl list)) env) with
-                                    |(InZ(a),InZ(b))->if b==0 then failwith "Division par 0" else InZ(a/b) end end
+                                    |(InZ(a),InZ(b))->if b==0 then failwith "Division par 0" else InZ(a/b) end 
+                      |fonction -> begin match (eval_expr fonction env) with
+                                      |InF(e',args',env')->let nouvelEnv = let rec enrichirEnv envi liste args= begin match (args,liste) with
+                                                                                          |([],[]) -> envi
+                                                                                          |((ASTArg(ASTId(nom),_))::as',e::es) -> enrichirEnv ((nom,eval_expr e env')::envi) es as' end in enrichirEnv env' list args' in (eval_expr e' nouvelEnv) end end
+
+
+
+
+
                       
 
 
@@ -60,18 +70,28 @@ let rec eval_def def env=match def with
 let rec eval_stat stat env= 
 match stat with 
   |ASTEcho(e) -> begin match (eval_expr e env) with
-  |InZ(v)-> v end                                     
+                |InZ(v)-> v end                                     
 
 
-let rec eval_cmd cmd env = begin match cmd with
+ (* let rec eval_cmd cmd env = begin match cmd with
                           |ASTStat(stat)->eval_stat stat env
                           |ASTdef(def,cmds1)-> eval_cmds cmds1 (eval_def def env) end
 and eval_cmds cmds env = begin match cmds with
                         |x::xs-> begin match x with
                                 |ASTStat(x)-> eval_stat x env
-                                |autre -> eval_cmds xs (eval_def autre env) end end
+                                |autre -> eval_cmds xs (eval_cmd autre env) end end  *)
+
+let rec eval_cmd cmd env = match cmd with 
+                            | x::xs -> match x with 
+                              | ASTStat(stat) -> eval_stat stat env 
+                              | ASTdef(def, cmds) -> let env2 = eval_def def env in eval_cmd cmds env2
 let eval_prog prog env = eval_cmd prog env                     
-              
+        
+
+
+
+
+
 
 
 ;;
@@ -79,9 +99,10 @@ let fname = Sys.argv.(1) in
 let ic = open_in fname in
   try
     let lexbuf = Lexing.from_channel ic in
-    let p = Parser.prog Lexer.token lexbuf in
+    let p = Parser.prog Lexer.token lexbuf in 
     let env = [] in
-      eval_prog p env;
-      print_string ".\n"
+       let flux = eval_prog p env in Printf.printf "%d\n" flux;
+    
   with Lexer.Eof ->
     exit 0
+  

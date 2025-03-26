@@ -1,1 +1,1 @@
-[FUN a (bool * int * int -> bool) true ; ECHO 45 ]
+[FUN a bool [x:int] true ; ECHO 45 ]
