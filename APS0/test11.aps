@@ -1,0 +1,1 @@
+[CONST a int 75 ; FUN addition int [x:int, y:int, z:bool] (if z (add x y) 0);  ECHO (addition a 5 false) ]
