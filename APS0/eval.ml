@@ -49,8 +49,10 @@ let rec eval_expr expr env= match expr with
                       |fonction -> begin match (eval_expr fonction env) with
                                       |InF(e',args',env')->let nouvelEnv = let rec enrichirEnv envi liste args= begin match (args,liste) with
                                                                                           |([],[]) -> envi
-                                                                                          |((ASTArg(ASTId(nom),_))::as',e::es) -> enrichirEnv ((nom,eval_expr e env)::envi) es as' end in enrichirEnv env' list args' in (eval_expr e' nouvelEnv) end end
-                                      | InFR()
+                                                                                          |((ASTArg(ASTId(nom),_))::as',e::es) -> enrichirEnv ((nom,eval_expr e env)::envi) es as' end in enrichirEnv env' list args' in (eval_expr e' nouvelEnv) 
+                                      | InFR(e', id, args', env') -> let nouvelEnv = let rec enrichirEnv envi liste args= begin match (args,liste) with
+                                                                                          |([],[]) -> envi
+                                                                                          |((ASTArg(ASTId(nom),_))::as',e::es) -> enrichirEnv ((nom,eval_expr e env)::envi) es as' end in (id, InFR(e', id, args', env'))::(enrichirEnv env' list args') in (eval_expr e' nouvelEnv) end end
                       
 
 

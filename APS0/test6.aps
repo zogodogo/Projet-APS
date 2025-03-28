@@ -1,1 +1,4 @@
-[ FUN REC si (int * int -> int) [x:int] [a:int, b:int] (add a b); ECHO ((si 3) 45 52)]
+[
+FUN REC fib int [ x : int ] ( if ( lt x 1) 1 ( add ( fib ( sub x 1)) ( fib ( sub x 2))));
+ECHO ( fib 4);
+]
