@@ -21,6 +21,7 @@ eval: parser eval.ml
 
 
 clean:
+	rm -f eval
 	rm -f *.cmo
 	rm -f *.cmi
 	rm -f prologTerm

@@ -30,6 +30,7 @@ let rec eval_expr expr env= match expr with
   |ASTIf(cond,e1,e2)->begin match (eval_expr cond env) with
     |InZ(1)->eval_expr e1 env
     |InZ(0)->eval_expr e2 env end
+  |ASTFerm(args, expr) -> InF(expr, args, env)
   |ASTApp(id,list) -> begin match id with
                       |ASTId("not")->begin match (eval_expr (List.hd list) env) with
                                     |(InZ(a))->if a==0 then InZ(1) else InZ(0) end
@@ -49,7 +50,8 @@ let rec eval_expr expr env= match expr with
                                       |InF(e',args',env')->let nouvelEnv = let rec enrichirEnv envi liste args= begin match (args,liste) with
                                                                                           |([],[]) -> envi
                                                                                           |((ASTArg(ASTId(nom),_))::as',e::es) -> enrichirEnv ((nom,eval_expr e env)::envi) es as' end in enrichirEnv env' list args' in (eval_expr e' nouvelEnv) end end
-
+                                      | InFR()
+                      
 
 
 
