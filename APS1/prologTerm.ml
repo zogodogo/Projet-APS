@@ -9,6 +9,7 @@ let rec print_type_list ts= match ts with
   and print_type t = match t with 
   ASTBool -> Printf.printf("typebool")
   | ASTInt -> Printf.printf("typeint")
+  | ASTVoid -> Printf.printf("typevoid")
 and print_types types = match types with
   ASTtypesFleche (ts, t) -> (Printf.printf("typesfleches("); 
     Printf.printf("["); 
@@ -59,23 +60,43 @@ and print_args l = match l with
     print_arg l1;
     if (List.length(ls) != 0) then Printf.printf(" , ");
     print_args(ls)); 
-    ;;
+    
 
 
 
 
 
-let print_stat s =
+and print_stat s =
   match s with
-      ASTEcho e -> (
-	Printf.printf("echo(");
-	print_expr(e);
-	Printf.printf(")")
+    ASTEcho e -> (
+        Printf.printf("echo(");
+        print_expr(e);
+        Printf.printf(")")
       )
+    | ASTSet (id, expr) -> (Printf.printf("set("); print_expr id; Printf.printf(", "); print_expr expr; Printf.printf(")"))
+    | ASTWhile (id, block) -> (Printf.printf("while("); print_expr id; Printf.printf(", "); print_block block; Printf.printf(")"))
+    | ASTIF2 (id, block, block2) -> (
+        Printf.printf("if2("); 
+        print_expr id; 
+        Printf.printf(", "); 
+        print_block block; 
+        Printf.printf(", "); 
+        print_block block2; 
+        Printf.printf(")")
+      )
+    | ASTCall (id, exprs) -> (
+      Printf.printf("call(");
+      print_expr id;
+      Printf.printf(", ");
+      print_exprs exprs;
+      Printf.printf(")")
+    )
+    
 
 
 
-let print_def d = match d with  
+
+and print_def d = match d with  
       ASTConst (i, t, e) -> (
     Printf.printf("const( "); 
     print_expr i;
@@ -111,24 +132,47 @@ let print_def d = match d with
     print_expr e;
     Printf.printf(" )")
     )
+    | ASTVar(id, t) -> (
+      Printf.printf("var("); 
+      print_expr id;
+      Printf.printf(", ");
+      print_type t;
+      Printf.printf(")"))
+    | ASTProc(id, args, block) -> ( 
+      Printf.printf("proc("); 
+      print_expr id; 
+      Printf.printf(", ");
+      print_args args;
+      Printf.printf(", ");
+      print_block block;
+       Printf.printf(")") )
+    | ASTProcRec(id, args, block) -> ( 
+      Printf.printf("procrec("); 
+      print_expr id; 
+      Printf.printf(", ");
+      print_args args;
+      Printf.printf(", ");
+      print_block block ;
+      Printf.printf(")") )
+    
 
-
-
-
-let rec print_cmd c =
+and print_cmd c =
   match c with
       ASTStat s -> print_stat s
       | ASTdef (d, cmds) -> (print_def d; Printf.printf(", ") ; print_cmds cmds)
+      | ASTcmd (stat, cmds) -> (print_stat stat; Printf.printf(", "); print_cmds cmds)
 	
 and  print_cmds cs =
   match cs with
       c::[] -> print_cmd c
     | _ -> failwith "not yet implemented"
-	
-let print_prog p =
-  Printf.printf("prog([");
-  print_cmds p;
-  Printf.printf("])")
+	and print_block block = match block with
+     ASTBlock cmds -> (Printf.printf("block(["); print_cmds cmds; Printf.printf("])"))
+
+and print_prog p =
+  Printf.printf("bt_prog(prog([");
+  print_block p;
+  Printf.printf("]))")
 ;;
 	
 let fname = Sys.argv.(1) in

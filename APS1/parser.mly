@@ -22,27 +22,40 @@ open Ast
 %token OR
 %token BOOL
 %token INT
+%token VAR
+%token PROC
+%token SET
+%token IF2
+%token WHILE
+%token CALL
+%token VOID
 
 
 %type <Ast.expr> expr
 %type <Ast.expr list> exprs
 %type <Ast.cmd list> cmds
-%type <Ast.cmd list> prog
+%type <Ast.block> prog
 %type <Ast.def> def
 %type <Ast.t> t
 %type <Ast.t list> ts
 %type <Ast.arg> arg
 %type <Ast.arg list>args
+%type <Ast.block> block
+
+
 
 %start prog
 
 %%
-prog: LBRA cmds RBRA    { $2 }
+prog:  block  { $1 }
 ;
+
+block: LBRA cmds RBRA { ASTBlock($2) };
 
 cmds:
   stat                  { [ASTStat($1)] }
-  |def PV cmds          {  [ASTdef($1,$3)] } 
+  | def PV cmds          {  [ASTdef($1,$3)] }
+  | stat PV cmds        { [ASTcmd($1, $3)] }
 ;
 
 expr:
@@ -58,7 +71,10 @@ expr:
 def:
   CONST IDENT t expr {ASTConst (ASTId($2), $3, $4)}
   |FUN IDENT t LBRA args RBRA expr {ASTFun(ASTId($2),$3,$5,$7)}
-  |FUN REC IDENT t LBRA args RBRA expr {ASTFunRec(ASTId($3),$4,$6,$8)} //Problème ?
+  |FUN REC IDENT t LBRA args RBRA expr {ASTFunRec(ASTId($3),$4,$6,$8)} 
+  |VAR IDENT t {ASTVar(ASTId($2), $3)}
+  |PROC IDENT LBRA args RBRA block { ASTProc(ASTId($2), $4, $6) }
+  |PROC REC IDENT LBRA args RBRA block { ASTProc(ASTId($3), $5, $7) }
 ;
 
 t:
@@ -83,6 +99,11 @@ args:
 
 stat:
   ECHO expr             { ASTEcho($2) }
+  | SET IDENT expr        { ASTSet(ASTId($2), $3) }
+  | IF2 expr block block {ASTIF2($2, $3, $4)}
+  | WHILE expr block {ASTWhile($2, $3)}
+  | CALL expr exprs { ASTCall($2, $3) }
+  
 ;
 
 

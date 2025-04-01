@@ -23,6 +23,13 @@ rule token = parse
   | "or"           { OR } 
   | "bool"           { BOOL } 
   | "int"           { INT } 
+  | "VAR"            { VAR }
+  | "PROC"           { PROC }
+  | "IF"              { IF2 }
+  | "WHILE"           { WHILE }
+  | "CALL"            { CALL }
+  | "SET"             { SET }
+  | "void"            { VOID }
   | ('-')?['0'-'9']['0'-'9']* as lxm { NUM(int_of_string lxm) }
   | ['a'-'z' 'A'-'Z']['a'-'z''A'-'Z''0'-'9']* as lxm { IDENT(lxm) }
   | eof              { raise Eof }
