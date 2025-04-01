@@ -126,9 +126,9 @@ and  print_cmds cs =
     | _ -> failwith "not yet implemented"
 	
 let print_prog p =
-  Printf.printf("prog([");
+  Printf.printf("bt_prog(prog([");
   print_cmds p;
-  Printf.printf("])")
+  Printf.printf("]))")
 ;;
 	
 let fname = Sys.argv.(1) in
