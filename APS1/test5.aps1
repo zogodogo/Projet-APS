@@ -1,0 +1,12 @@
+
+
+[
+    PROC REC p [x:int,y:bool] [
+        ECHO 42;
+        ECHO x
+
+
+    ];
+    ECHO 10;
+    CALL p 45 false
+]

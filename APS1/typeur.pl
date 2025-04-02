@@ -1,8 +1,10 @@
 
 bt_prog(prog(Cs)) :-   
     is_init_env(G),
+    bt_block(G, Cs, typevoid).
+
+bt_block(G, block(Cs), typevoid) :- 
     bt_cmds(G, Cs).
-    
 
 is_init_env(G) :-
     G = [
@@ -17,12 +19,18 @@ is_init_env(G) :-
         ("div", typesfleches([typeint, typeint], typeint))
     ].
 
-bt_cmds(G,[echo(S)]):- bt_stat(G,S). 
+
+bt_cmds(G,[]).
+
+bt_cmds(G,[echo(S)]):- bt_stat(G,S,typevoid). 
 
 bt_cmds(G,[D|Cs]):-                
     bt_def(G, D, G2),
     bt_cmds(G2,Cs).
 
+bt_cmds(G, [S|Cs]) :- 
+    bt_stat(G, S, typevoid),
+    bt_cmds(G, Cs).
 
 
 
@@ -46,17 +54,44 @@ bt_def(G,fun(id(X),T,Args,E),G2):-
 bt_def(G,funrec(id(X),T,Args,E),G2) :-
     extract_types(Args,Ts), 
     G2=[(X,typesfleches(Ts,T))|G],
-
     bt_arg(G2, Args, G3),
     bt_expr(G3,E,T).
 
+bt_def(G, var(id(X), T), G2) :- 
+    G2=[(X,T)|G].
+
+bt_def(G, proc(id(X), Args, B), G2) :-
+    extract_types(Args,Ts),
+    G2=[(X, typesfleches(Ts, typevoid))],
+    bt_arg(G, Args, G3),
+    bt_block(G3, B, typevoid).
+
+bt_def(G, procrec(id(X), Args, B), G2) :-
+    extract_types(Args, Ts),
+    G2=[(X, typesfleches(Ts, typevoid))|G],
+    bt_arg(G2, Args, G3),
+    bt_block(G3, B, typevoid).
 
 
-
-
-
-bt_stat(G,E):-
+bt_stat(G,echo(E), typevoid):-
     bt_expr(G,E,typeint).
+
+bt_stat(G, set(id(X), E), typevoid) :-
+    bt_expr(G, E, T),
+    bt_expr(G, id(X), T).
+
+bt_stat(G, if2(E, B1, B2), typevoid) :-
+    bt_expr(G, E, typebool),
+    bt_block(G, B1, typevoid),
+    bt_block(G, B2, typevoid).
+
+bt_stat(G, while(E, B), typevoid) :- 
+    bt_expr(G, E, typebool),
+    bt_block(G, B, typevoid).
+
+bt_stat(G,call(ID,ES),typevoid):-
+    bt_exprs(G,ES,TS),
+    bt_expr(G,ID,typesfleches(TS, typevoid)).
 
 
 bt_expr(G,num(X),typeint).

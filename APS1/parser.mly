@@ -74,7 +74,7 @@ def:
   |FUN REC IDENT t LBRA args RBRA expr {ASTFunRec(ASTId($3),$4,$6,$8)} 
   |VAR IDENT t {ASTVar(ASTId($2), $3)}
   |PROC IDENT LBRA args RBRA block { ASTProc(ASTId($2), $4, $6) }
-  |PROC REC IDENT LBRA args RBRA block { ASTProc(ASTId($3), $5, $7) }
+  |PROC REC IDENT LBRA args RBRA block { ASTProcRec(ASTId($3), $5, $7) }
 ;
 
 t:
