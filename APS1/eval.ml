@@ -77,14 +77,6 @@ match stat with
                 |InZ(v)-> v end                                     
 
 
- (* let rec eval_cmd cmd env = begin match cmd with
-                          |ASTStat(stat)->eval_stat stat env
-                          |ASTdef(def,cmds1)-> eval_cmds cmds1 (eval_def def env) end
-and eval_cmds cmds env = begin match cmds with
-                        |x::xs-> begin match x with
-                                |ASTStat(x)-> eval_stat x env
-                                |autre -> eval_cmds xs (eval_cmd autre env) end end  *)
-
 let rec eval_cmd cmd env = match cmd with 
                             | x::xs -> match x with 
                               | ASTStat(stat) -> eval_stat stat env 
