@@ -6,7 +6,7 @@ open Ast
 let adresse = ref 0
 
 let increment () = 
-  x := !x + 1  
+  adresse := !adresse + 1 ; !adresse
 
 type valeur = 
   InZ of int
@@ -23,24 +23,24 @@ type valeur =
 let rec eval_expr expr env memoire= match expr with
   | ASTNum(e) -> InZ(e)
   | ASTId(e)-> begin match e with
-    |"true" -> InZ(1)
-    |"false" -> InZ(0)
-    |id -> let rec match_environnement e=begin match e with 
-      |[]->failwith "Environnement vide"
-      |(a1,a2)::es->if (String.equal a1 id) then begin match a2 with
-                                                  |InA(a)->let rec match_memoire m= begin match m with 
-                                                                                    |[]->failwith "Memoire vide"
-                                                                                    |(a1,a2)::es->if a == a1 then a2 else match_memoire es in match_memoire memoire end
-                                                  |_->a2
-                    else match_environnement es in match_environnement env end end
+      |"true" -> InZ(1)
+      |"false" -> InZ(0)
+      |id -> let rec match_environnement e=begin match e with 
+                                                  |[]->failwith "Environnement vide"
+                                                  |(a1,a2)::es->if (String.equal a1 id) then begin match a2 with
+                                                                                              |InA(a)->let rec match_memoire memoire = begin match memoire with 
+                                                                                                                                        |[]->failwith "Memoire vide"
+                                                                                                                                        |(a1,a2)::ms->if a == a1 then a2 else match_memoire ms end in match_memoire memoire 
+                                                                                              |_->a2 end
+                                                                else match_environnement es end in match_environnement env  end
 
-  |ASTAnd(e1,e2) -> begin match (eval_expr e1 env) with
+  |ASTAnd(e1,e2) -> begin match (eval_expr e1 env memoire) with
     |InZ(1)-> eval_expr e2 env memoire
     |InZ(0)-> InZ(0) end
-  |ASTOr(e1,e2) -> begin match (eval_expr e1 env) with
+  |ASTOr(e1,e2) -> begin match (eval_expr e1 env memoire) with
     |InZ(1)->InZ(1)
     |InZ(0)-> eval_expr e2 env memoire end
-  |ASTIf(cond,e1,e2)->begin match (eval_expr cond env) with
+  |ASTIf(cond,e1,e2)->begin match (eval_expr cond env memoire) with
     |InZ(1)->eval_expr e1 env memoire
     |InZ(0)->eval_expr e2 env memoire end
   |ASTFerm(args, expr) -> InF(expr, args, env)
@@ -60,7 +60,7 @@ let rec eval_expr expr env memoire= match expr with
                       |ASTId("div")->begin match (eval_expr (List.hd list) env memoire, eval_expr (List.hd (List.tl list)) env memoire) with
                                     |(InZ(a),InZ(b))->if b==0 then failwith "Division par 0" else InZ(a/b) end 
                       |fonction -> begin match (eval_expr fonction env memoire) with
-                                      |InF(e',args',env', memoire)->let nouvelEnv = let rec enrichirEnv envi liste args= begin match (args,liste) with
+                                      |InF(e',args',env')->let nouvelEnv = let rec enrichirEnv envi liste args= begin match (args,liste) with
                                                                                           |([],[]) -> envi
                                                                                           |((ASTArg(ASTId(nom),_))::as',e::es) -> enrichirEnv ((nom,eval_expr e env memoire)::envi) es as' end in enrichirEnv env' list args' in (eval_expr e' nouvelEnv memoire) 
                                       | InFR(e', id, args', env') -> let nouvelEnv = let rec enrichirEnv envi liste args= begin match (args,liste) with
@@ -70,43 +70,63 @@ let rec eval_expr expr env memoire= match expr with
 
 
 
-let rec eval_def def env memoire=match def with
+let rec eval_def def env memoire= match def with
 |ASTConst(ident,_,e) -> begin match ident with
-                        |ASTId(id) -> let adresse = (eval_expr e env memoire) in (id,adresse)::env end
+                        |ASTId(id) -> let adresse = (eval_expr e env memoire) in ((id,adresse)::env, memoire) end
 |ASTFun(ident,_,args1,e) -> begin match ident with
-                            |ASTId(id)->(id,InF(e,args1,env))::env end
+                            |ASTId(id)-> ((id,InF(e,args1,env))::env, memoire) end
 |ASTFunRec(ident,_,args1,e) -> begin match ident with
-                              |ASTId(id)->(id,InFR(e,id,args1,env))::env end
-|ASTVar(ident, _) -> let adresse = increment() in (ident, inA(adresse))::env; (inA(adresse),Any)::memoire 
+                              |ASTId(id)-> ((id,InFR(e,id,args1,env))::env, memoire) end
+|ASTVar(ASTId(ident), _) -> let adresse = increment() in ((ident, InA(adresse))::env, (adresse,Any)::memoire)
 
 
+let rec supp_elt_memoire memoire cle = match memoire with
+                                        | [] -> []
+                                        | (a, v)::ms -> if a == cle then supp_elt_memoire ms cle else (a, v)::supp_elt_memoire ms cle
 
-let rec eval_stat stat env memoire = 
-match stat with 
+
+let rec eval_stat stat env memoire flux =  match stat with 
   |ASTEcho(e) -> begin match (eval_expr e env memoire) with
-                |InZ(v)-> v end     
-  | ASTSet(id, e) -> begin match id with
-                      | AstId(id) -> let rec match_environnement e=begin match e with 
-                      |[]->failwith "Environnement vide"
-                      |(a1,a2)::es-> begin  if (String.equal a1 id) then begin match m with 
-                        |[]->failwith "Memoire vide"
-                        |(a1,a2)::es->if a == a1 then a2 else match_memoire es in match_memoire memoire end
-            |_->a2
+                |InZ(v)-> memoire, v::flux end     
+  | ASTSet(ASTId(id), expr) ->
+     
+      let rec match_environnement env =
+        match env with
+        | [] -> failwith "Environnement vide"
+        | (nom, valeur) :: rest ->
+            if String.equal nom id then
+              match valeur with
+              | InA(addr) -> addr
+              | _ -> failwith "La variable n'est pas une adresse"
+            else match_environnement rest
+      in
 
+      let addr = match_environnement env in
 
-let rec eval_cmd cmd env memoire = match cmd with 
+     
+      let rec update_memory mem =
+        match mem with
+        | [] -> failwith "Memoire vide"
+        | (a, v) :: rest ->
+            if a = addr then
+              (a, eval_expr expr env memoire) :: rest
+            else
+              (a, v) :: update_memory rest
+      in
+
+      (update_memory memoire, flux)
+
+  | _ -> failwith "eval_stat: cas non géré"
+                                                                                                            
+ 
+
+let rec eval_cmd cmd env memoire flux = match cmd with 
                             | x::xs -> match x with 
-                              | ASTStat(stat) -> eval_stat stat env 
-                              | ASTdef(def, cmds) -> let env2 = eval_def def env in eval_cmd cmds env2
-and eval_block cmds env memoire = eval_cmd cmds env memoire
-and eval_prog prog env memoire = eval_block prog env memoire                     
-        
-
-
-
-
-
-
+                              | ASTStat(stat) -> eval_stat stat env memoire flux
+                              | ASTdef(def, cmds) -> let (env2, memoire2) = eval_def def env memoire in eval_cmd cmds env2 memoire2 flux
+and eval_block cmds env memoire flux = match cmds with 
+                                | ASTBlock(cmds) -> eval_cmd cmds env memoire flux
+and eval_prog prog env memoire flux = eval_block prog env memoire flux                  
 
 ;;
 let fname = Sys.argv.(1) in
@@ -116,7 +136,8 @@ let ic = open_in fname in
     let p = Parser.prog Lexer.token lexbuf in 
     let env = [] in
     let memoire = [] in
-       let flux = eval_prog p env memoire in Printf.printf "%d\n" flux;
+    let flux  = [] in 
+       eval_prog p env memoire flux in Printf.printf "%d\n" flux;
     
   with Lexer.Eof ->
     exit 0
