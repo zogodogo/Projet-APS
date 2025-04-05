@@ -1,0 +1,11 @@
+
+
+[
+    PROC p [x:int,y:bool] [
+        ECHO 42;
+        ECHO x
+
+
+    ];
+    ECHO 10
+]

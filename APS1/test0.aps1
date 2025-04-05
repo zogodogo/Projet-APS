@@ -1,5 +1,6 @@
 [
     VAR x int;
     SET x 45;
+    ECHO x
   
 ]

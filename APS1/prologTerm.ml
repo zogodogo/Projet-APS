@@ -87,9 +87,9 @@ and print_stat s =
     | ASTCall (id, exprs) -> (
       Printf.printf("call(");
       print_expr id;
-      Printf.printf(", ");
+      Printf.printf(", ["); 
       print_exprs exprs;
-      Printf.printf(")")
+      Printf.printf("])")
     )
     
 
@@ -142,7 +142,9 @@ and print_def d = match d with
       Printf.printf("proc("); 
       print_expr id; 
       Printf.printf(", ");
-      print_args args;
+      Printf.printf(" [ "); 
+      print_args args; 
+      Printf.printf(" ] "); 
       Printf.printf(", ");
       print_block block;
        Printf.printf(")") )
@@ -150,7 +152,9 @@ and print_def d = match d with
       Printf.printf("procrec("); 
       print_expr id; 
       Printf.printf(", ");
-      print_args args;
+       Printf.printf(" [ "); 
+    print_args args; 
+    Printf.printf(" ] "); 
       Printf.printf(", ");
       print_block block ;
       Printf.printf(")") )
@@ -170,9 +174,9 @@ and  print_cmds cs =
      ASTBlock cmds -> (Printf.printf("block(["); print_cmds cmds; Printf.printf("])"))
 
 and print_prog p =
-  Printf.printf("bt_prog(prog([");
+  Printf.printf("bt_prog(prog(");
   print_block p;
-  Printf.printf("]))")
+  Printf.printf("))")
 ;;
 	
 let fname = Sys.argv.(1) in

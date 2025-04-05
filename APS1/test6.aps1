@@ -1,0 +1,11 @@
+
+
+[
+    CONST a int (add 45 52);
+    PROC REC p [x:int,y:bool] [
+        ECHO x;
+        ECHO a
+    ];
+    ECHO 10;
+    CALL p 45 false
+]
