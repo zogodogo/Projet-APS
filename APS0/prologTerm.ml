@@ -9,6 +9,7 @@ let rec print_type_list ts= match ts with
   and print_type t = match t with 
   ASTBool -> Printf.printf("typebool")
   | ASTInt -> Printf.printf("typeint")
+  | _ -> failwith "Typeflecjhe invalide"
 and print_types types = match types with
   ASTtypesFleche (ts, t) -> (Printf.printf("typesfleches("); 
     Printf.printf("["); 
@@ -17,7 +18,7 @@ and print_types types = match types with
     Printf.printf(", "); 
     print_type t;
     Printf.printf(")"))
-
+  | _ -> failwith "Typeflecjhe invalide"
 
 
 let rec print_expr e =
@@ -126,9 +127,9 @@ and  print_cmds cs =
     | _ -> failwith "not yet implemented"
 	
 let print_prog p =
-  Printf.printf("bt_prog(prog([");
+  Printf.printf("prog([");
   print_cmds p;
-  Printf.printf("]))")
+  Printf.printf("])")
 ;;
 	
 let fname = Sys.argv.(1) in

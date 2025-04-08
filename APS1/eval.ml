@@ -1,7 +1,7 @@
 open Ast 
 
 
-(* ASTdef(ASTConst(ASTId("x"),ASTInt,ASTNum(42)),[ASTStat(ASTEcho(ASTNum(42)))]) *)
+
 
 let adresse = ref 0
 
@@ -82,7 +82,7 @@ let rec eval_expr expr env memoire= match expr with
       |ASTId("eq")-> 
         begin match (eval_expr (List.hd list) env memoire,eval_expr (List.hd (List.tl list)) env memoire) with
           |(InZ(a),InZ(b))-> if a==b then InZ(1) else InZ(0)
-          | _ -> failwith "erreur lors de l'évaluation"
+          | _ -> failwith "erreur lors de l'évaluation (eq)"
         end
                       
       |ASTId("lt")-> 
@@ -106,18 +106,17 @@ let rec eval_expr expr env memoire= match expr with
       |ASTId("mul")->
         begin match (eval_expr (List.hd list) env memoire, eval_expr (List.hd (List.tl list)) env memoire) with
           |(InZ(a),InZ(b))->InZ(a*b)
-          | _ -> failwith "erreur lors de l'évaluation"
+          | _ -> failwith "erreur lors de l'évaluation  (mul)"
         end
 
       |ASTId("div")-> 
         begin match (eval_expr (List.hd list) env memoire, eval_expr (List.hd (List.tl list)) env memoire) with
           |(InZ(a),InZ(b))-> if b==0 then failwith "Division par 0" else InZ(a/b)
-          | _ -> failwith "erreur lors de l'évaluation"
+          | _ -> failwith "erreur lors de l'évaluation  (div)"
         end 
 
       |fonction -> 
         begin match (eval_expr fonction env memoire) with
-
           |InF(e',args',env')-> 
             let nouvelEnv = 
               let rec enrichirEnv envi liste args = 
@@ -125,6 +124,7 @@ let rec eval_expr expr env memoire= match expr with
                   |([],[]) -> envi
                   |((ASTArg(ASTId(nom),_))::as',e::es) -> 
                     enrichirEnv ((nom,eval_expr e env memoire)::envi) es as'
+                  | _ -> failwith "non défini" 
                 end 
               in enrichirEnv env' list args' 
             in (eval_expr e' nouvelEnv memoire) 
@@ -135,12 +135,13 @@ let rec eval_expr expr env memoire= match expr with
                 begin match (args,liste) with
                   |([],[]) -> envi
                   |((ASTArg(ASTId(nom),_))::as',e::es) -> 
-                    enrichirEnv ((nom,eval_expr e env memoire)::envi) es as' 
+                    enrichirEnv ((nom,eval_expr e env memoire)::envi) es as'
+                  | _ -> failwith "non défini" 
                 end
               in (id, InFR(e', id, args', env'))::(enrichirEnv env' list args') 
             in (eval_expr e' nouvelEnv memoire)
 
-          | _ -> failwith "erreur lors de l'évaluation"
+          | _ -> failwith "erreur lors de l'évaluation (fonctions)"
         end 
     end
 
@@ -174,6 +175,17 @@ let rec eval_def def env memoire=
     |ASTVar(ASTId(ident), _) -> 
       let adresse = increment() 
       in ((ident, InA(adresse))::env, (adresse,Any)::memoire)
+
+    |ASTProc(id, args, block ) ->
+      begin match id with
+        | ASTId(id) -> ((id, InP(block, args, env))::env, memoire)
+        | _ -> failwith "non défini"
+      end
+    |ASTProcRec(id, args, block) -> 
+      begin match id with 
+        | ASTId(id) -> ((id, InPR(block, id, args, env))::env, memoire)
+        | _ -> failwith "non défini" 
+      end 
     | _ -> failwith "non défini"
   end
 
@@ -188,7 +200,7 @@ let rec eval_stat stat env memoire flux =  match stat with
   |ASTEcho(e) -> 
     begin match (eval_expr e env memoire) with
       |InZ(v)-> memoire, v::flux
-      | _ -> failwith "erreur lors de l'évaluation"
+      | _ -> failwith "Type invalide pour l'intruction ECHO int attendu"
     end     
 
   | ASTSet(ASTId(id), expr) ->
@@ -199,7 +211,7 @@ let rec eval_stat stat env memoire flux =  match stat with
             if String.equal nom id then
               match valeur with
                 | InA(addr) -> addr
-                | _ -> failwith "La variable n'est pas une adresse"
+                | _ -> failwith "La variable n'a pas d'emplacement en mémoire"
             else 
               match_environnement rest
       in let adresse = match_environnement env in
@@ -213,9 +225,53 @@ let rec eval_stat stat env memoire flux =  match stat with
               else
                 (a, v) :: update_memory ms
       in (update_memory memoire, flux)
+
+  |ASTIF2( condition, block1, block2) ->
+    begin match eval_expr condition env memoire  with
+      | InZ(0) -> eval_block block2 env memoire flux
+      | InZ(1) -> eval_block block1 env memoire flux
+       | _ -> failwith "non défini" 
+    end
+
+  |ASTWhile( condition, block) -> 
+    begin match eval_expr condition env memoire  with
+      | InZ(0) -> (memoire, flux)
+      | InZ(1) -> 
+        let (memoire2, flux2) = eval_block block env memoire flux
+        in eval_stat (ASTWhile( condition, block)) env memoire2 flux2
+       | _ -> failwith "non défini" 
+      end
+
+  |ASTCall(expr, exprs) -> 
+    begin match eval_expr expr env memoire  with
+
+      | InP(block, args', env') -> 
+          let nouvelEnv = 
+            let rec enrichirEnv env liste args = 
+              begin match (args,liste) with
+                |([],[]) -> env
+                |((ASTArg(ASTId(nom),_))::as',e::es) -> 
+                  enrichirEnv ((nom,eval_expr e env memoire )::env) es as'
+                | _ -> failwith "non défini" 
+              end 
+            in enrichirEnv env' exprs args' 
+          in (eval_block block nouvelEnv memoire flux)
+
+      |InPR(block, ident, args', env') -> 
+        let nouvelEnv = 
+            let rec enrichirEnv env liste args = 
+              begin match (args,liste) with
+                |([],[]) -> env
+                |((ASTArg(ASTId(nom),_))::as',e::es) -> 
+                  enrichirEnv ((nom,eval_expr e env memoire )::env) es as'
+                | _ -> failwith "non défini" 
+              end 
+            in (ident,InPR(block, ident, args', env'))::enrichirEnv env' exprs args' 
+          in (eval_block block nouvelEnv memoire flux)
+       | _ -> failwith "non défini" 
+    end
   | _ -> failwith "eval_stat: cas non géré"
-                                                                                                            
- 
+
 
 and eval_cmd cmd env memoire flux = 
   begin match cmd with 

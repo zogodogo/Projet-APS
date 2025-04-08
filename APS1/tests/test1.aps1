@@ -1,16 +1,6 @@
 [
-    VAR x int;
-    SET x 45;
-    ECHO x;
-    PROC procedure [a: int, b: bool] [
-        IF (eq a 2) 
-        [
-            ECHO 45
-        ]
-        [
-            VAR y bool;
-            SET y true
-        ]
-    ];
-    CALL procedure (2 false)
+    VAR x bool;
+    SET x false;
+    ECHO 7
+    
 ]

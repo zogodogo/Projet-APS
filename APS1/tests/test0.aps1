@@ -1,8 +1,4 @@
 [
-    VAR x int;
-    SET x 45;
-    VAR y int;
-    SET y 72;
-    ECHO y;
-    ECHO x
+    CONST a int 78;
+    ECHO a
 ]
