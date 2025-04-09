@@ -301,6 +301,11 @@ and eval_prog prog env memoire flux = eval_block prog env memoire flux
 
 ;;
 
+let rec inverseTableau t = match t with
+  |[]->[]
+  |[a]->[a]
+  |x::xs -> (inverseTableau xs)@[x];; 
+
 let rec display_flux flux = 
   begin match flux with
     | [] -> Printf.printf ""
@@ -317,7 +322,7 @@ let fname = Sys.argv.(1) in
             let memoire = [] in
               let flux  = [] in 
                 let new_memory, new_flux = eval_prog p env memoire flux 
-                  in  display_flux new_flux;
+                  in  display_flux (inverseTableau new_flux);
     with Lexer.Eof ->
       exit 0
     ;;

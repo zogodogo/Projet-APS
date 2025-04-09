@@ -2,11 +2,15 @@
 
 [
     PROC REC p [x:int,y:bool] [
-        ECHO 42;
-        ECHO x
-
+        ECHO x;
+        IF y [
+            CALL p 10 false
+            
+        ] [
+            ECHO 0
+        ]
 
     ];
-    ECHO 10;
-    CALL p 45 false
+    ECHO 25;
+    CALL p 45 true
 ]

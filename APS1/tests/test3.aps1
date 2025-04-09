@@ -1,8 +1,13 @@
 
 
 [
-    WHILE true [
-        ECHO 45
+
+    VAR x int;
+    SET x 2;
+    WHILE (eq x 2) [
+        SET x (sub x 1);
+        ECHO x        
     ]
+    
   
 ]

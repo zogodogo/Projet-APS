@@ -22,7 +22,7 @@ is_init_env(G) :-
 
 bt_cmds(_,[]).
 
-bt_cmds(G,[echo(S)]):- bt_stat(G,S,typevoid). 
+bt_cmds(G,[echo(S)]):- bt_stat(G,echo(S),typevoid). 
 
 bt_cmds(G,[D|Cs]):-                
     bt_def(G, D, G2),
@@ -54,7 +54,7 @@ bt_def(G,fun(id(X),T,Args,E),G2):-
 bt_def(G,funrec(id(X),T,Args,E),G2) :-
     extract_types(Args,Ts), 
     G2=[(X,typesfleches(Ts,T))|G],
-    bt_arg(G2, Args, G3),
+    bt_arg(G, Args, G3),
     bt_expr(G3,E,T).
 
 bt_def(G, var(id(X), T), G2) :- 
@@ -62,8 +62,8 @@ bt_def(G, var(id(X), T), G2) :-
 
 bt_def(G, proc(id(X), Args, B), G2) :-
     extract_types(Args,Ts),
-    G2=[(X, typesfleches(Ts, typevoid))],
-    bt_arg(G, Args, G3),
+    G2=[(X, typesfleches(Ts, typevoid))|G],
+    bt_arg(G2, Args, G3),
     bt_block(G3, B, typevoid).
 
 bt_def(G, procrec(id(X), Args, B), G2) :-

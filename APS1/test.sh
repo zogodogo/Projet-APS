@@ -15,7 +15,7 @@ for test_file in tests/*.aps1; do
 
 
     # Appelle SWI-Prolog avec le programme et récupère la sortie
-    # output=$(echo "$term" | swipl -q -s typeur.pl  2>&1)
+    output=$(echo "$term" | swipl -q -s typeur.pl  2>&1)
 
 
 

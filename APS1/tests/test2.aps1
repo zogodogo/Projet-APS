@@ -1,13 +1,14 @@
 [
     VAR x bool;
     SET x true;
-    IF x 
+    IF (eq  2 x)
         [
             ECHO 45
         ]
         [
             VAR y bool;
-            SET y true
+            SET y true;
+            ECHO 11
         ]
   
 ]
