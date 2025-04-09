@@ -1,1 +1,18 @@
-README
+
+Pour utiliser le projet, on a seulement besoin d'installer OCaml et swipl Prolog. Il faut télécharger le projet, puis rentrer dans le dossier APS voulu.
+
+Pour build le projet, il faut : 
+
+-entrer dans la ligne de commande, la commande "make"
+-puis pour l'évaluateur, la commande "make eval"
+
+Pour tester nos programmes, il faut entrer la commande "./test.sh"
+
+Pour appeler le typeur : "./prologTerm nom |swipl -q -s typeur.pl" avec nom, le chemin du programme APS.
+Exemple : "./prologTerm tests/test0.aps1 |swipl -q -s typeur.pl"
+
+Afin d'appeler l'évaluateur : "./eval nom" avec nom le chemin du fichier APS.
+Exemple : "./eval tests/test0.aps1"
+
+Notre base de test est dans le dossier tests.
+
