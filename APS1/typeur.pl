@@ -15,7 +15,7 @@ is_init_env(G) :-
         ("lt",typesfleches([typeint, typeint], typebool)),
         ("add", typesfleches([typeint, typeint], typeint)),
         ("sub", typesfleches([typeint, typeint], typeint)),
-        ("mult", typesfleches([typeint, typeint], typeint)),
+        ("mul", typesfleches([typeint, typeint], typeint)),
         ("div", typesfleches([typeint, typeint], typeint))
     ].
 
@@ -70,7 +70,7 @@ bt_def(G, procrec(id(X), Args, B), G2) :-
     extract_types(Args, Ts),
     G2=[(X, typesfleches(Ts, typevoid))|G],
     bt_arg(G2, Args, G3),
-    bt_block(G3, B, typevoid).
+    bt_block(G3, B, typevoid).u 
 
 
 bt_stat(G,echo(E), typevoid):-
