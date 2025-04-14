@@ -1,0 +1,16 @@
+[
+    VAR x int;
+    SET x 0;
+    VAR z int;
+    SET z 3;
+    PROC REC p [var x:int, var z :int] [
+        IF (eq z 0) [
+            ECHO (add 0 x)
+        ] [
+            SET z (sub z 1);
+            SET x ( add x 1);
+            CALL p (adr x) (adr z)
+        ]
+    ];
+    CALL p (adr x) (adr z)
+]

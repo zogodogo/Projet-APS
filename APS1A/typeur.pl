@@ -15,7 +15,7 @@ is_init_env(G) :-
         ("lt",typesfleches([typeint, typeint], typebool)),
         ("add", typesfleches([typeint, typeint], typeint)),
         ("sub", typesfleches([typeint, typeint], typeint)),
-        ("mult", typesfleches([typeint, typeint], typeint)),
+        ("mul", typesfleches([typeint, typeint], typeint)),
         ("div", typesfleches([typeint, typeint], typeint))
     ].
 
@@ -85,6 +85,7 @@ bt_def(G, procrec(id(X), Args, B), G2) :-
 bt_stat(G,echo(E), typevoid):-
     bt_expr(G,E,typeint).
 
+
 bt_stat(G, set(id(X), E), typevoid) :-
     bt_expr(G, E, T),
     bt_expr(G, id(X), ref(T)).
@@ -104,8 +105,8 @@ bt_stat(G,call(ID,ES),typevoid):-
 
 
 bt_expr(_,num(_),typeint).
-bt_expr(G, id(X), ref(T)) :-member((X,ref(T)), G). 
-bt_expr(G, id(X), T) :- member((X,T), G).
+bt_expr(G, id(X), ref(T)) :-member((X, ref(T)), G). 
+bt_expr(G, id(X), T) :- member((X,T), G), T \= ref(_).
 
 bt_expr(G,if(E1,E2,E3),T):- bt_expr(G,E1,typebool),bt_expr(G,E2,T),bt_expr(G,E3,T). 
 bt_expr(G,or(E1,E2),typebool):-bt_expr(G,E1,typebool),bt_expr(G,E2,typebool). 
@@ -130,7 +131,7 @@ bt_expar(G, exprpadr(E), ref(T)) :-
     bt_expr(G, E, ref(T)).
 
 bt_expar(G, exprp(E), T) :-
-    bt_expr(G,E,T).
+    bt_expr(G,E,T),  T \= ref(_).
 
 bt_expars(_,[],[]).
 bt_expars(G,[E|Es],[T|TS]):-

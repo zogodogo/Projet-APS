@@ -1,7 +1,7 @@
 type t=
   ASTBool
   |ASTInt
-    |ASTVoid
+  |ASTVoid
   |ASTtypesFleche of t list * t 
 
 type expr =
@@ -35,7 +35,7 @@ and stat =
 
 and def= 
   ASTConst of expr * t * expr
-   |ASTVar of expr * t
+  |ASTVar of expr * t
   |ASTFun of expr * t * arg list *expr
   |ASTFunRec of expr * t *arg list *expr
   |ASTProc of expr * argp list * block

@@ -1,0 +1,11 @@
+[
+    VAR x int;
+    SET x 12;
+    PROC p [var x:int, y:bool] [
+        SET x 10;
+        ECHO (add x 12)
+    ];
+    ECHO 10;
+    CALL p (adr x) true
+    
+]

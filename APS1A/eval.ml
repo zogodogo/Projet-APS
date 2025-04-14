@@ -13,8 +13,8 @@ type valeur =
   |InF of expr * arg list * (string*valeur) list
   |InFR of expr * string * arg list * (string*valeur) list
   |InA of int
-  |InP of block * arg list * (string*valeur) list
-  |InPR of block * string * arg list * (string*valeur) list
+  |InP of block * argp list * (string*valeur) list
+  |InPR of block * string * argp list * (string*valeur) list
   |Any
 
 
@@ -145,7 +145,22 @@ let rec eval_expr expr env memoire= match expr with
         end 
     end
 
-
+let rec eval_expar expar env memoire = 
+ begin match expar with
+  | ASTExprp(e) -> eval_expr e env memoire
+  | ASTExprpAdr(ASTId(id)) ->  
+      let rec match_environnement env =
+        begin match env with 
+          |[]->failwith "Environnement vide"
+          |(a1,a2)::es-> 
+            if (String.equal a1 id) then 
+              a2 
+            else
+              match_environnement es 
+        end
+      in match_environnement env
+    | _ -> failwith "Valeur invalide"
+  end
 
 
 let rec eval_def def env memoire= 
@@ -250,8 +265,9 @@ let rec eval_stat stat env memoire flux =  match stat with
             let rec enrichirEnv env liste args = 
               begin match (args,liste) with
                 |([],[]) -> env
-                |((ASTArg(ASTId(nom),_))::as',e::es) -> 
-                  enrichirEnv ((nom,eval_expr e env memoire )::env) es as'
+                |((ASTArgp(ASTId(nom),_))::as',e::es) -> 
+                  enrichirEnv ((nom,eval_expar e env memoire )::env) es as'
+                |((ASTArgpAdr(ASTId(nom),_))::as', e::es) -> enrichirEnv ((nom,eval_expar e env memoire )::env) es as'
                 | _ -> failwith "non défini" 
               end 
             in enrichirEnv env' exprs args' 
@@ -262,8 +278,9 @@ let rec eval_stat stat env memoire flux =  match stat with
             let rec enrichirEnv env liste args = 
               begin match (args,liste) with
                 |([],[]) -> env
-                |((ASTArg(ASTId(nom),_))::as',e::es) -> 
-                  enrichirEnv ((nom,eval_expr e env memoire )::env) es as'
+                |((ASTArgp(ASTId(nom),_))::as',e::es) -> 
+                  enrichirEnv ((nom,eval_expar e env memoire )::env) es as'
+                |((ASTArgpAdr(ASTId(nom),_))::as', e::es) -> enrichirEnv ((nom,eval_expar e env memoire )::env) es as'
                 | _ -> failwith "non défini" 
               end 
             in (ident,InPR(block, ident, args', env'))::enrichirEnv env' exprs args' 
