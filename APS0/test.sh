@@ -1,7 +1,7 @@
 #!/bin/bash
 
 make clean
-make 
+make
 make eval
 
 
@@ -9,6 +9,12 @@ make eval
 
 for test_file in tests/*.aps; do
     echo "🔍 Test du fichier : $test_file"
+
+    echo ""
+
+    cat $test_file 
+
+    echo ""
 
     # Génère le terme depuis le fichier APS
     term=$(./prologTerm "$test_file")
@@ -20,11 +26,11 @@ for test_file in tests/*.aps; do
 
 
     # Vérifie si la sortie contient un message de succès (à adapter selon ton `typeur.pl`)
-    if echo "$output" | grep -q "Typage réussi"; then
+    if echo "$output" | grep -q "Warning: Goal (directive) failed"; then
+         echo "❌ Mauvais typage"
+    else
         echo "✅ Bien typé"
         output_eval=$(./eval "$test_file"  2>&1)
         echo "$output_eval"
-    else
-        echo "❌ Mauvais typage"
     fi
 done

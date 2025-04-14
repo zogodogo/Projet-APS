@@ -13,7 +13,7 @@ is_init_env(G) :-
         ("lt",typesfleches([typeint, typeint], typebool)),
         ("add", typesfleches([typeint, typeint], typeint)),
         ("sub", typesfleches([typeint, typeint], typeint)),
-        ("mult", typesfleches([typeint, typeint], typeint)),
+        ("mul", typesfleches([typeint, typeint], typeint)),
         ("div", typesfleches([typeint, typeint], typeint))
     ].
 
@@ -54,25 +54,24 @@ bt_def(G,funrec(id(X),T,Args,E),G2) :-
 
 
 
-
 bt_stat(G,E):-
     bt_expr(G,E,typeint).
 
 
+
 bt_expr(_,num(_),typeint).
 bt_expr(G, id(X), T) :- member( (X,T), G).
-bt_expr(G,if(E1,E2,E3),T):- bt_expr(G,E1,typebool),bt_expr(G,E2,T),bt_expr(G,E3,T). 
-bt_expr(G,or(E1,E2),typebool):-bt_expr(G,E1,typebool),bt_expr(G,E2,typebool). 
-bt_expr(G,and(E1,E2),typebool):-bt_expr(G,E1,typebool),bt_expr(G,E2,typebool). 
-bt_expr(G,app(E,Es),T):- 
+bt_expr(G,if(E1,E2,E3),T):- bt_expr(G,E1,typebool),bt_expr(G,E2,T),bt_expr(G,E3,T).
+bt_expr(G,or(E1,E2),typebool):-bt_expr(G,E1,typebool),bt_expr(G,E2,typebool).
+bt_expr(G,and(E1,E2),typebool):-bt_expr(G,E1,typebool),bt_expr(G,E2,typebool).
+bt_expr(G,app(E,Es),T):-
     bt_exprs(G,Es,Ts),
     bt_expr(G,E,typesfleches(Ts,T)).
 
-bt_expr(G, ferm(A, E), typesfleches(TS, T)) :- 
+bt_expr(G, ferm(A, E), typesfleches(TS, T)) :-
     extract_types(A, TS),
     bt_arg(G, A, G2),
     bt_expr(G2, E, T).
-
 
 bt_exprs(_, [], []).
 
@@ -93,5 +92,4 @@ bt_arg(G,[arg(id(X),T)|As], G2) :-
     read(The_program),
     bt_prog(The_program),
     writeln("Typage réussi").
-    
 
