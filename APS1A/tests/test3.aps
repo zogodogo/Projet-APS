@@ -1,0 +1,10 @@
+[
+    VAR x int;
+    SET x 12;
+    PROC p [var x:int] [
+        SET x 10;
+        ECHO (add x 12)
+    ];
+    CALL p x
+    
+]

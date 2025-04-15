@@ -2,12 +2,19 @@
 
 make clean
 make
-make eval
 
 
+if [ $# -ge 1 ]; then
+    # Si un argument est fourni, on ne teste que ce fichier
+    test_files=("$@")
+else
+    # Sinon, on prend tous les fichiers .aps du dossier tests
+    test_files=( ../APS0/tests/*.aps ../APS1/tests/*.aps tests/*.aps)
+fi
 
 
-for test_file in tests/*.aps1A; do
+for test_file in "${test_files[@]}"; do
+    echo ""
     echo "🔍 Test du fichier : $test_file"
 
     echo ""

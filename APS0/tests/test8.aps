@@ -1,2 +1,2 @@
-[CONST x int 6; ECHO x]
+[CONST x int true; ECHO x]
 

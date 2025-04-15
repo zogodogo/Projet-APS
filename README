@@ -1,18 +1,16 @@
+Afin de pouvoir utiliser notre projet APS, on doit impérativement avoir d'installer sur la machine, OCaml ainsi que SWI-PROLOG. Il faut ensuite télécharger le projet, puis l'extraire. Chaque dossier correspond à une version d'APS, et il faut donc choisir celle voulue et entrer dans le dossier correspondant. 
 
-Pour utiliser le projet, on a seulement besoin d'installer OCaml et swipl Prolog. Il faut télécharger le projet, puis rentrer dans le dossier APS voulu.
+Ensuite, pour build dans chaque dossier, il faut : 
+-en ligne de commande, entrez la commande "make", qui génère le "prologTerm", qui produit le programme Prolog pour le typeur, l'éxécutable "eval" qui permet d'évaluer notre programme APS ainsi que un "printer", seulement pour APS0, qui affiche le programme (pour vérifier que le parser et le lexer ait bien été fait).
 
-Pour build le projet, il faut : 
+Afin de testes nos différentes programmes APS, il faut entrer la commande "./test.sh" dans le terminal. Pour chaque programme testé, il donne le nom du fichier APS, affiche le programme, vérifie si le programme est bien typé, et ensuite, si c'est le cas, donne son évaluation. Pour tester un programme individuellement, il faut entrer la même commande, en rajoutant le chemin du programme APS en argument. Exemple : "./test.sh tests/test0.aps"
 
--entrer dans la ligne de commande, la commande "make"
--puis pour l'évaluateur, la commande "make eval"
 
-Pour tester nos programmes, il faut entrer la commande "./test.sh"
+Maintenant, afin d'appeler le typeur sur un programme APS en particulier, il faut entrer cette commande : "./prologTerm nom |swipl -q -s typeur.pl" avec nom, le chemin vers le programme APS. 
+Exemple : "./prologTerm tests/test0.aps |swipl -q -s typeur.pl"
 
-Pour appeler le typeur : "./prologTerm nom |swipl -q -s typeur.pl" avec nom, le chemin du programme APS.
-Exemple : "./prologTerm tests/test0.aps1 |swipl -q -s typeur.pl"
+Pour l'appel de l'évaluateur, il faut entrer cette commande : "./eval nom" avec nom le chemin vers le fichier APS.
+Exemple : "./eval tests/test0.aps"
 
-Afin d'appeler l'évaluateur : "./eval nom" avec nom le chemin du fichier APS.
-Exemple : "./eval tests/test0.aps1"
-
-Notre base de test est dans le dossier tests.
+Pour ce qui est de l'emplacement des tests, il y a un dossier tests dans chaque version de APS. 
 

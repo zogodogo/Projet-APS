@@ -10,6 +10,7 @@ let rec print_type_list ts=
         if(List.length(ts) != 0) then Printf.printf(", ");
         print_type_list ts
       )
+    | _ -> failwith "Type invalide"
   end 
 
   and
@@ -19,7 +20,7 @@ let rec print_type_list ts=
       | ASTBool -> Printf.printf("typebool")
       | ASTInt -> Printf.printf("typeint")
       | ASTVoid -> Printf.printf("typevoid")
-      | _ -> failwith "Typefleche invalide"
+      | _ -> failwith "Type invalide"
     end 
 
   and 

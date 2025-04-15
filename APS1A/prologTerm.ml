@@ -10,6 +10,7 @@ let rec print_type_list ts= match ts with
   ASTBool -> Printf.printf("typebool")
   | ASTInt -> Printf.printf("typeint")
   | ASTVoid -> Printf.printf("typevoid")
+  | _ -> failwith "Type invalide"
 and print_types types = match types with
   ASTtypesFleche (ts, t) -> (Printf.printf("typesfleches("); 
     Printf.printf("["); 
@@ -18,6 +19,7 @@ and print_types types = match types with
     Printf.printf(", "); 
     print_type t;
     Printf.printf(")"))
+  | _ -> failwith "Type invalide"
 
 
 

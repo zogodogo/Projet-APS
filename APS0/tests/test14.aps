@@ -1,1 +1,1 @@
-[CONST a (bool * int * int -> bool) true ; ECHO 45 ]
+[CONST a (bool * int * int -> int) (if true 1 0) ; ECHO 45 ]
