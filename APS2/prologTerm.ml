@@ -19,7 +19,8 @@ let rec print_type_list ts=
       | ASTBool -> Printf.printf("typebool")
       | ASTInt -> Printf.printf("typeint")
       | ASTVoid -> Printf.printf("typevoid")
-      | _ -> failwith "Typefleche invalide"
+      | ASTtypeTab t -> ( Printf.printf("typevec(");print_type t; Printf.printf")")
+      | _ -> failwith "Type invalide"
     end 
 
   and 
@@ -53,6 +54,14 @@ and print_expr e =
     | ASTOr (c, b) -> (Printf.printf("or(");print_expr c; Printf.printf(", "); print_expr b; Printf.printf(")") )
 
     | ASTFerm (a, e) -> (Printf.printf("ferm([ "); print_args a; Printf.printf("] "); Printf.printf(", "); print_expr e; Printf.printf(")"))
+
+    | ASTAlloc (e) -> (Printf.printf("alloc("); print_expr e; Printf.printf")")
+
+    | ASTLen (e) -> (Printf.printf("len("); print_expr e; Printf.printf")")
+
+    | ASTNth (e1, e2) -> (Printf.printf("nth("); print_expr e1; Printf.printf(", "); print_expr e2; Printf.printf")")
+  
+    | ASTVset (e1, e2, e3) -> (Printf.printf("vset("); print_expr e1; Printf.printf(", "); print_expr e2;  Printf.printf(", "); print_expr e3; Printf.printf")")
   end
 
 and print_exprs es =
@@ -94,8 +103,8 @@ and print_stat s =
     ASTEcho e -> (
         Printf.printf("echo("); print_expr(e); Printf.printf(")")
       )
-    | ASTSet (id, expr) -> (
-        Printf.printf("set("); print_expr id; Printf.printf(", "); print_expr expr; Printf.printf(")")
+    | ASTSet (lval, expr) -> (
+        Printf.printf("set("); print_lval lval; Printf.printf(", "); print_expr expr; Printf.printf(")")
       )
     | ASTWhile (id, block) -> (
         Printf.printf("while("); print_expr id; Printf.printf(", "); print_block block; Printf.printf(")")
@@ -106,6 +115,13 @@ and print_stat s =
     | ASTCall (id, exprs) -> (
       Printf.printf("call("); print_expr id; Printf.printf(", [");  print_exprs exprs; Printf.printf("])")
     )
+
+and print_lval lval = 
+  begin match lval with 
+    | ASTlvalVar id -> ( Printf.printf("lvalvar("); print_expr id; Printf.printf(")"))
+
+    | ASTlvalTab (l, e) -> (  Printf.printf("lvaltab("); print_lval l; Printf.printf(", "); print_expr e; Printf.printf(")") )
+  end
 
 and print_def d = 
   begin match d with

@@ -1,8 +1,10 @@
 type t=
   ASTBool
   |ASTInt
-    |ASTVoid
-  |ASTtypesFleche of t list * t 
+  |ASTVoid
+  |ASTtypesFleche of t list * t
+  |ASTtypeTab of t
+ 
 
 type expr =
   ASTNum of int
@@ -12,13 +14,17 @@ type expr =
 | ASTAnd of expr * expr
 | ASTOr of expr * expr
 | ASTFerm of arg list * expr
+|ASTAlloc of expr
+|ASTLen of expr
+|ASTNth of expr * expr
+|ASTVset of expr * expr * expr
 
 and arg=
   ASTArg of expr * t    
 
 and stat =
     ASTEcho of expr
-      |ASTSet of expr * expr
+      |ASTSet of lval * expr
       |ASTIF2 of expr * block * block
       |ASTWhile of expr * block
       |ASTCall of expr * expr list
@@ -39,4 +45,7 @@ and cmd =
 
 and block = 
   ASTBlock of cmd list
-   
+
+and lval =
+  ASTlvalVar of expr 
+  |ASTlvalTab of lval * expr

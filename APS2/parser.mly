@@ -48,8 +48,7 @@ open Ast
 %type <Ast.arg> arg
 %type <Ast.arg list>args
 %type <Ast.block> block
-
-
+%type <Ast.lval> lval
 
 %start prog
 
@@ -73,6 +72,10 @@ expr:
 | LPAR OR expr expr RPAR         {ASTOr($3,$4)}
 | LBRA args RBRA expr   {ASTFerm($2,$4)}
 | LPAR expr exprs RPAR  { ASTApp($2, $3) }
+| LPAR ALLOC expr RPAR {ASTAlloc($3)}
+|LPAR LEN expr RPAR {ASTLen($3)}
+|LPAR NTH expr expr RPAR {ASTNth($3,$4)}
+|LPAR VSET expr expr expr RPAR {ASTVset($3,$4,$5)}
 ;
 
 def:
@@ -88,6 +91,7 @@ t:
   BOOL {ASTBool}
   |INT {ASTInt}
   | LPAR ts FLEC t RPAR {ASTtypesFleche($2,$4)} // t1*t2->t3
+  |LPAR VEC t RPAR {ASTtypeTab($3)}
 ;
 
 ts:
@@ -106,12 +110,17 @@ args:
 
 stat:
   ECHO expr             { ASTEcho($2) }
-  | SET IDENT expr        { ASTSet(ASTId($2), $3) }
+  | SET lval expr        { ASTSet($2, $3) }
   | IF2 expr block block {ASTIF2($2, $3, $4)}
   | WHILE expr block {ASTWhile($2, $3)}
   | CALL expr exprs { ASTCall($2, $3) }
-  
 ;
+
+lval:
+  IDENT {ASTlvalVar(ASTId($1))}
+  |LPAR NTH lval expr RPAR {ASTlvalTab($3,$4)}
+;
+
 
 
 

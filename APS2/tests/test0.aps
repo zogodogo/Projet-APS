@@ -1,0 +1,6 @@
+[
+    VAR x int;
+    SET x 12;
+    VAR tabX (vec int);
+    SET tabX (alloc 4)
+]

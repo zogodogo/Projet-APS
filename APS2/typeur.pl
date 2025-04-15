@@ -76,9 +76,12 @@ bt_def(G, procrec(id(X), Args, B), G2) :-
 bt_stat(G,echo(E), typevoid):-
     bt_expr(G,E,typeint).
 
-bt_stat(G, set(id(X), E), typevoid) :-
+bt_stat(G, set(lv, E), typevoid) :-
     bt_expr(G, E, T),
-    bt_expr(G, id(X), T).
+    bt_expr(G, lv, T).
+
+
+
 
 bt_stat(G, if2(E, B1, B2), typevoid) :-
     bt_expr(G, E, typebool),
@@ -107,6 +110,22 @@ bt_expr(G, ferm(A, E), typesfleches(TS, T)) :-
     extract_types(A, TS),
     bt_arg(G, A, G2),
     bt_expr(G2, E, T).
+
+bt_expr(G, alloc(E), typevec(T)) :- 
+    bt_expr(G, E, typeint).
+
+bt_expr(G, nth(E1, E2), T) :-
+    bt_expr(G, E1, typevec(T)),
+    bt_expr(G, E2, typeint).
+
+bt_expr(G, len(E), typeint) :- 
+    bt_expr(G, E, typevec(_)).
+
+bt_expr(G, vset(E1, E2, E3), typevec(T)) :-
+    bt_expr(G, E1, typevec(T)),
+    bt_expr(G, E2, typeint),
+    bt_expr(G, E3, T).
+
 
 
 bt_exprs(_, [], []).

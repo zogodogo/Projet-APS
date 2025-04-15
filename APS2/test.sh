@@ -9,7 +9,7 @@ if [ $# -ge 1 ]; then
     test_files=("$@")
 else
     # Sinon, on prend tous les fichiers .aps du dossier tests
-    test_files=(../APS0/tests/*.aps tests/*.aps)
+    test_files=(../APS0/tests/*.aps ../APS1/tests/*.aps ../APS1A/tests/*.aps tests/*.aps)
 fi
 
 
