@@ -32,11 +32,11 @@ and stat =
 
 and def= 
   ASTConst of expr * t * expr
-   |ASTVar of expr * t
-  |ASTFun of expr * t * arg list *expr
-  |ASTFunRec of expr * t *arg list *expr
-  |ASTProc of expr * arg list * block
-  |ASTProcRec of  expr * arg list * block
+  | ASTVar of expr * t
+  | ASTFun of expr * t * arg list *expr
+  | ASTFunRec of expr * t *arg list *expr
+  | ASTProc of expr * arg list * block
+  | ASTProcRec of  expr * arg list * block
 
 and cmd =
     ASTStat of stat
@@ -48,4 +48,4 @@ and block =
 
 and lval =
   ASTlvalVar of expr 
-  |ASTlvalTab of lval * expr
+  | ASTlvalTab of lval * expr
