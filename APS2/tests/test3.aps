@@ -1,0 +1,6 @@
+[
+    VAR tabX (vec int);
+    SET tabX (alloc 5);
+    SET tabX (vset tabX 12 10);
+    ECHO (nth tabX 45) 
+]

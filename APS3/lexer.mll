@@ -35,6 +35,7 @@ rule token = parse
   |"nth"              {NTH}
   |"vset"             {VSET}
   |"vec"              {VEC}
+  |"RETURN"           {RETURN}
   | ('-')?['0'-'9']['0'-'9']* as lxm { NUM(int_of_string lxm) }
   | ['a'-'z' 'A'-'Z']['a'-'z''A'-'Z''0'-'9']* as lxm { IDENT(lxm) }
   | eof              { raise Eof }

@@ -1,0 +1,5 @@
+[
+    VAR tabX (vec bool);
+    SET tabX (alloc 5);
+    SET tabX (vset tabX 2 16)
+]

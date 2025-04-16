@@ -36,6 +36,7 @@ open Ast
 %token NTH
 %token VSET
 %token VEC
+%token RETURN
 
 
 %type <Ast.expr> expr
@@ -49,6 +50,7 @@ open Ast
 %type <Ast.arg list>args
 %type <Ast.block> block
 %type <Ast.lval> lval
+%type <Ast.ret> ret
 
 %start prog
 
@@ -62,7 +64,11 @@ cmds:
   stat                  { [ASTStat($1)] }
   | def PV cmds          {  [ASTdef($1,$3)] }
   | stat PV cmds        { [ASTcmd($1, $3)] }
+  | ret                 {ASTRet}
 ;
+
+ret: RETURN expr {ASTReturn($2)}
+
 
 expr:
   NUM                   { ASTNum($1) }
